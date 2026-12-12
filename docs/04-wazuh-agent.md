@@ -21,6 +21,22 @@ vulnerability detection
 Both ports were verified from the endpoint before the installation
 (see [03-windows-endpoint.md](03-windows-endpoint.md)).
 
+## Agent authentication and keys
+
+- **Enrollment (1515, one-time):** the manager assigns an ID and a random
+  secret key. Both sides store the same line in `client.keys`
+  (`<ID> <name> <allowed IP> <key>`):
+  - Manager: `/var/ossec/etc/client.keys` (keys of all agents)
+  - Agent: `C:\Program Files (x86)\ossec-agent\client.keys` (its own key only)
+- **Events (1514):** messages are encrypted with AES using the shared key.
+  Successful decryption proves the sender; a message counter blocks replay attacks.
+- **Re-enrollment** happens only when the agent has no valid key: agent deleted
+  on the manager, agent/OS reinstalled, or key mismatch. Before rebuilding the
+  endpoint, delete the old agent on the manager.
+- **Hardening to do:** enrollment password (`authd.pass`), manager CA
+  verification on the agent, bind the key to `192.168.56.20`.
+- `client.keys` is never shown in screenshots, the repo or chat.
+
 ## Steps
 1. Dashboard (`https://192.168.56.10`) -> **Deploy new agent**:
     - OS: Windows (MSI 32/64 bits)
