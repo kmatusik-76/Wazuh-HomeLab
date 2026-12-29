@@ -60,27 +60,26 @@ Restart-Service WazuhSvc                 # on the endpoint, to apply it sooner
 ```
 
 ## Verification
-| Check | Result |
-|---|---|
-| `Get-Service Sysmon64` | TODO |
-| `Get-WinEvent -ListLog *sysmon*` | Log exists |
-| Wazuh → Threat Hunting → Events | Sysmon-based alerts from `win11-endpoint` received |
 
-Dashboard filter:
+### 1. Sysmon is running and recording events
+```powershell
+Get-Service Sysmon64
+Get-WinEvent -LogName "Microsoft-Windows-Sysmon/Operational" -MaxEvents 5 | Select-Object TimeCreated, Id
+```
+![Sysmon64 service running and recent Sysmon events](../screenshots/05-sysmon-service.png)
+
+### 2. The agent received the shared configuration
+```powershell
+Get-Content "C:\Program Files (x86)\ossec-agent\shared\agent.conf"
+```
+![agent.conf with the Sysmon log on the endpoint](../screenshots/05-agent-conf.png)
+
+### 3. Sysmon events reach Wazuh
+Threat Hunting → Events, filter:
 ```
 agent.name:win11-endpoint and data.win.system.channel:"Microsoft-Windows-Sysmon/Operational"
 ```
-
-![Sysmon events from win11-endpoint in Wazuh](../screenshots/05-sysmon-events.png)
-
-## First alert
-| Field | Value |
-|---|---|
-| Rule | 92213, level 15 |
-| Description | Executable file dropped in folder commonly used by malware |
-| File (`targetFilename`) | TODO |
-| Process (`image`) | TODO |
-| Verdict | TODO |
+![Sysmon alerts from win11-endpoint in the Wazuh dashboard](../screenshots/05-sysmon-events.png)
 
 ## Problems and fixes
 | Problem | Cause | Fix |
